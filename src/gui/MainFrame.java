@@ -19,7 +19,7 @@ public class MainFrame extends JFrame {
     private CustomButton extractButton;
 
     // Ajusta si no tienes ffmpeg en PATH: ruta completa, p. ej. "D:/FFmpeg/..."
-    private final String defaultFfmpegPath = "D:/FFmpeg/ffmpeg-8.0-essentials_build/bin/ffmpeg.exe";
+    private final String ffmpegPath = new File("lib/ffmpeg.exe").getAbsolutePath();
 
     public MainFrame() {
         setTitle("🎵 AudioExtractor — Licht");
@@ -158,7 +158,7 @@ public class MainFrame extends JFrame {
             @Override
             protected Void doInBackground() {
                 try {
-                    AudioExtractorLogic logic = new AudioExtractorLogic(defaultFfmpegPath);
+                    AudioExtractorLogic logic = new AudioExtractorLogic(ffmpegPath);
                     logic.extractAudio(inputPath, outputFileFinal.getAbsolutePath());
                 } catch (Exception ex) {
                     exc = ex;
