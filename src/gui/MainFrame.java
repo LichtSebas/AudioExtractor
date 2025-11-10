@@ -19,7 +19,7 @@ public class MainFrame extends JFrame {
     private CustomButton extractButton;
 
     // Ajusta si no tienes ffmpeg en PATH: ruta completa, p. ej. "D:/FFmpeg/..."
-    private final String ffmpegPath = new File("lib/ffmpeg.exe").getAbsolutePath();
+    private final String ffmpegPath = new File("ffmpeg/ffmpeg.exe").getAbsolutePath();
 
     public MainFrame() {
         setTitle("🎵 AudioExtractor — Licht");
