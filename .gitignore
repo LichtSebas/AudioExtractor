@@ -17,6 +17,7 @@ bin/
 !**/src/test/**/bin/
 
 ### NetBeans ###
+/dist/jre/
 /nbproject/private/
 /nbbuild/
 /nbdist/
