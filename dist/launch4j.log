@@ -1,0 +1,54 @@
+
+
+Version:	3.50
+CmdLine:	D:\Proyectos\AudioExtractor\AudioExtractor2\dist\AudioExtractor.exe --l4j-debug
+JNI:		No
+WOW64:		Yes
+Working dir:	D:\Proyectos\AudioExtractor\AudioExtractor2\dist\.
+Requires JDK:	No
+Requires 64-Bit: No
+Java min ver:	1.008.000
+Java max ver:	
+JRE paths:	jre
+Check launcher:	D:\Proyectos\AudioExtractor\AudioExtractor2\dist\jre\bin\javaw.exe (OK)
+Version string: 1.025.000 / 64-Bit (OK)
+Launcher:	D:\Proyectos\AudioExtractor\AudioExtractor2\dist\jre\bin\javaw.exe
+Launcher args:	-jar "D:\Proyectos\AudioExtractor\AudioExtractor2\dist\AudioExtractor.exe"
+Args length:	74/32768 chars
+Exit code:	0
+
+
+Version:	3.50
+CmdLine:	D:\Proyectos\AudioExtractor\AudioExtractor2\dist\AudioExtractor.exe --l4j-debug
+JNI:		No
+WOW64:		Yes
+Working dir:	D:\Proyectos\AudioExtractor\AudioExtractor2\dist\.
+Requires JDK:	No
+Requires 64-Bit: No
+Java min ver:	1.008.000
+Java max ver:	
+JRE paths:	jre
+Check launcher:	D:\Proyectos\AudioExtractor\AudioExtractor2\dist\jre\bin\javaw.exe (OK)
+Version string: 1.025.000 / 64-Bit (OK)
+Launcher:	D:\Proyectos\AudioExtractor\AudioExtractor2\dist\jre\bin\javaw.exe
+Launcher args:	-Djavax.accessibility.assistive_technologies= -jar "D:\Proyectos\AudioExtractor\AudioExtractor2\dist\AudioExtractor.exe"
+Args length:	120/32768 chars
+Exit code:	0
+
+
+Version:	3.50
+CmdLine:	D:\Proyectos\AudioExtractor\AudioExtractor2\dist\AudioExtractor.exe --l4j-debug
+JNI:		No
+WOW64:		Yes
+Working dir:	D:\Proyectos\AudioExtractor\AudioExtractor2\dist\.
+Requires JDK:	No
+Requires 64-Bit: No
+Java min ver:	1.008.000
+Java max ver:	
+JRE paths:	jre
+Check launcher:	D:\Proyectos\AudioExtractor\AudioExtractor2\dist\jre\bin\javaw.exe (OK)
+Version string: 1.025.000 / 64-Bit (OK)
+Launcher:	D:\Proyectos\AudioExtractor\AudioExtractor2\dist\jre\bin\javaw.exe
+Launcher args:	-Djavax.accessibility.assistive_technologies= -jar "D:\Proyectos\AudioExtractor\AudioExtractor2\dist\AudioExtractor.exe"
+Args length:	120/32768 chars
+Exit code:	0
