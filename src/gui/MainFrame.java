@@ -8,102 +8,219 @@ import java.awt.event.ActionEvent;
 import java.io.File;
 
 /**
- * Ventana principal. Usa emojis en los botones.
+ * Ventana principal modernizada de AudioExtractor Pro.
  */
 public class MainFrame extends JFrame {
 
+    private DragAndDropPanel dragAndDropPanel;
     private JTextField videoPathField;
     private JTextField outputPathField;
-    private CustomButton selectVideoButton;
+    private JComboBox<String> formatCombo;
+    private JComboBox<String> qualityCombo;
+    private GradientButton extractButton;
     private CustomButton selectOutputButton;
-    private CustomButton extractButton;
+    private JProgressBar progressBar;
+    private JLabel statusLabel;
 
-    // Ajusta si no tienes ffmpeg en PATH: ruta completa, p. ej. "D:/FFmpeg/..."
     private final String ffmpegPath = new File("ffmpeg/ffmpeg.exe").getAbsolutePath();
 
     public MainFrame() {
-        setTitle("🎵 AudioExtractor — Licht");
+        setTitle("🎵 AudioExtractor Pro — Licht");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(560, 300);
+        setSize(640, 560);
+        setMinimumSize(new Dimension(600, 520));
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
-        StyleManager.applyWindowStyle(this);
 
+        StyleManager.applyWindowStyle(this);
         initUI();
 
         setVisible(true);
     }
 
     private void initUI() {
-        JPanel main = new JPanel(new BorderLayout());
-        main.setOpaque(false);
-        main.setBorder(BorderFactory.createEmptyBorder(16,16,16,16));
+        JPanel contentContainer = new JPanel();
+        contentContainer.setLayout(new BoxLayout(contentContainer, BoxLayout.Y_AXIS));
+        contentContainer.setOpaque(false);
+        contentContainer.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
-        // Header
-        JLabel header = new JLabel("Extraer audio desde video");
-        header.setForeground(StyleManager.TEXT);
-        header.setFont(StyleManager.HEADER_FONT);
-        header.setBorder(BorderFactory.createEmptyBorder(0,0,12,0));
-        main.add(header, BorderLayout.NORTH);
+        // --- 1. HEADER SECTION ---
+        JPanel headerPanel = new JPanel(new BorderLayout());
+        headerPanel.setOpaque(false);
+        headerPanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 14, 0));
 
-        // Form
-        JPanel form = new JPanel(new GridBagLayout());
-        form.setOpaque(false);
+        JLabel titleLabel = new JLabel("AudioExtractor Pro");
+        titleLabel.setFont(StyleManager.TITLE_FONT);
+        titleLabel.setForeground(StyleManager.TEXT_PRIMARY);
+
+        JLabel subtitleLabel = new JLabel("Extrae audio de alta calidad desde cualquier video en segundos");
+        subtitleLabel.setFont(StyleManager.SUBTITLE_FONT);
+        subtitleLabel.setForeground(StyleManager.TEXT_MUTED);
+
+        JPanel textGroup = new JPanel();
+        textGroup.setLayout(new BoxLayout(textGroup, BoxLayout.Y_AXIS));
+        textGroup.setOpaque(false);
+        textGroup.add(titleLabel);
+        textGroup.add(Box.createVerticalStrut(4));
+        textGroup.add(subtitleLabel);
+
+        headerPanel.add(textGroup, BorderLayout.WEST);
+        contentContainer.add(headerPanel);
+
+        // --- 2. DRAG AND DROP CARD ---
+        JPanel dragCard = StyleManager.createCardPanel();
+        dragCard.setLayout(new BorderLayout());
+        dragCard.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+
+        dragAndDropPanel = new DragAndDropPanel(this::onVideoSelected);
+        dragAndDropPanel.setPreferredSize(new Dimension(0, 100));
+        dragCard.add(dragAndDropPanel, BorderLayout.CENTER);
+
+        // Campo ocultable / de respaldo para la ruta del video
+        JPanel pathRow = new JPanel(new BorderLayout(8, 0));
+        pathRow.setOpaque(false);
+        pathRow.setBorder(BorderFactory.createEmptyBorder(8, 0, 0, 0));
+
+        videoPathField = StyleManager.styledTextField("Ruta del archivo de video...");
+        videoPathField.setEditable(false);
+
+        pathRow.add(videoPathField, BorderLayout.CENTER);
+        dragCard.add(pathRow, BorderLayout.SOUTH);
+
+        contentContainer.add(dragCard);
+        contentContainer.add(Box.createVerticalStrut(14));
+
+        // --- 3. OPTIONS & OUTPUT CARD ---
+        JPanel optionsCard = StyleManager.createCardPanel();
+        optionsCard.setLayout(new GridBagLayout());
+        optionsCard.setBorder(BorderFactory.createEmptyBorder(14, 16, 14, 16));
+
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(8,8,8,8);
+        gbc.insets = new Insets(6, 6, 6, 6);
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.weightx = 1.0;
 
-        // Video label + field + button
-        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 1;
-        form.add(StyleManager.styledLabel("🎥 Video:"), gbc);
+        // Fila 1: Formato y Calidad
+        gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0.3;
+        optionsCard.add(StyleManager.styledLabel("Formato:"), gbc);
 
-        gbc.gridx = 0; gbc.gridy = 1; gbc.gridwidth = 1;
-        videoPathField = StyleManager.styledTextField();
-        form.add(videoPathField, gbc);
+        gbc.gridx = 1; gbc.gridy = 0; gbc.weightx = 0.7;
+        String[] formats = {"MP3 (.mp3)", "WAV (.wav)", "AAC (.aac)", "M4A (.m4a)", "FLAC (.flac)"};
+        formatCombo = StyleManager.styledComboBox(formats);
+        formatCombo.addActionListener(this::updateOutputExtension);
+        optionsCard.add(formatCombo, gbc);
 
-        gbc.gridx = 1; gbc.gridy = 1; gbc.gridwidth = 1;
-        selectVideoButton = new CustomButton("🔎 Seleccionar", 140, 36);
-        selectVideoButton.addActionListener(this::selectVideoFile);
-        form.add(selectVideoButton, gbc);
+        gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0.3;
+        optionsCard.add(StyleManager.styledLabel("Calidad:"), gbc);
 
-        // Output label + field + button
-        gbc.gridx = 0; gbc.gridy = 2; gbc.gridwidth = 1;
-        form.add(StyleManager.styledLabel("📁 Guardar como:"), gbc);
+        gbc.gridx = 1; gbc.gridy = 1; gbc.weightx = 0.7;
+        String[] qualities = {"320 kbps — Máxima calidad", "192 kbps — Alta calidad", "128 kbps — Estándar"};
+        qualityCombo = StyleManager.styledComboBox(qualities);
+        optionsCard.add(qualityCombo, gbc);
 
-        gbc.gridx = 0; gbc.gridy = 3; gbc.gridwidth = 1;
-        outputPathField = StyleManager.styledTextField();
-        form.add(outputPathField, gbc);
+        // Fila 2: Guardar como
+        gbc.gridx = 0; gbc.gridy = 2; gbc.weightx = 0.3;
+        optionsCard.add(StyleManager.styledLabel("Guardar en:"), gbc);
 
-        gbc.gridx = 1; gbc.gridy = 3; gbc.gridwidth = 1;
-        selectOutputButton = new CustomButton("💾 Elegir destino", 140, 36);
+        gbc.gridx = 1; gbc.gridy = 2; gbc.weightx = 0.7;
+        JPanel outputBox = new JPanel(new BorderLayout(8, 0));
+        outputBox.setOpaque(false);
+
+        outputPathField = StyleManager.styledTextField("Ruta de destino del audio...");
+        selectOutputButton = new CustomButton("Destino", 110, 36);
         selectOutputButton.addActionListener(this::selectOutputFolder);
-        form.add(selectOutputButton, gbc);
 
-        // Extract button centered
-        gbc.gridx = 0; gbc.gridy = 4; gbc.gridwidth = 2;
-        gbc.anchor = GridBagConstraints.CENTER;
-        extractButton = new CustomButton("🎧 Extraer Audio", 220, 44);
+        outputBox.add(outputPathField, BorderLayout.CENTER);
+        outputBox.add(selectOutputButton, BorderLayout.EAST);
+        optionsCard.add(outputBox, gbc);
+
+        contentContainer.add(optionsCard);
+        contentContainer.add(Box.createVerticalStrut(16));
+
+        // --- 4. ACTION & PROGRESS SECTION ---
+        JPanel actionPanel = new JPanel();
+        actionPanel.setLayout(new BoxLayout(actionPanel, BoxLayout.Y_AXIS));
+        actionPanel.setOpaque(false);
+
+        extractButton = new GradientButton("Extraer Audio Ahora", 280, 46);
+        extractButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         extractButton.addActionListener(this::extractAudio);
-        form.add(extractButton, gbc);
 
-        main.add(form, BorderLayout.CENTER);
-        add(main, BorderLayout.CENTER);
+        progressBar = new JProgressBar();
+        progressBar.setIndeterminate(false);
+        progressBar.setVisible(false);
+        progressBar.setMaximumSize(new Dimension(380, 8));
+        progressBar.setAlignmentX(Component.CENTER_ALIGNMENT);
+        progressBar.setBackground(StyleManager.INPUT_BG);
+        progressBar.setForeground(StyleManager.GRADIENT_START);
+        progressBar.setBorder(BorderFactory.createEmptyBorder());
+
+        statusLabel = new JLabel(" ", SwingConstants.CENTER);
+        statusLabel.setFont(StyleManager.SMALL_FONT);
+        statusLabel.setForeground(StyleManager.TEXT_MUTED);
+        statusLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        actionPanel.add(extractButton);
+        actionPanel.add(Box.createVerticalStrut(10));
+        actionPanel.add(progressBar);
+        actionPanel.add(Box.createVerticalStrut(4));
+        actionPanel.add(statusLabel);
+
+        contentContainer.add(actionPanel);
+
+        add(contentContainer, BorderLayout.CENTER);
     }
 
-    private void selectVideoFile(ActionEvent e) {
-        JFileChooser chooser = new JFileChooser();
-        chooser.setDialogTitle("Seleccionar archivo de video");
-        chooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("Archivos de video", "mp4","avi","mkv","mov"));
-        if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
-            videoPathField.setText(chooser.getSelectedFile().getAbsolutePath());
+    private void onVideoSelected(File file) {
+        if (file == null) return;
+        videoPathField.setText(file.getAbsolutePath());
+        dragAndDropPanel.setFileNameDisplay(file.getName());
+
+        // Generar nombre automático de salida en el mismo directorio si no hay uno
+        String ext = getSelectedExtension();
+        String baseName = file.getName().replaceAll("\\.[^.]+$", "");
+        File parentDir = file.getParentFile();
+        File defaultOut = new File(parentDir, baseName + ext);
+        outputPathField.setText(defaultOut.getAbsolutePath());
+
+        statusLabel.setText("Video cargado correctamente. Listo para extraer.");
+        statusLabel.setForeground(StyleManager.TEXT_MUTED);
+    }
+
+    private String getSelectedExtension() {
+        int idx = formatCombo.getSelectedIndex();
+        switch (idx) {
+            case 1: return ".wav";
+            case 2: return ".aac";
+            case 3: return ".m4a";
+            case 4: return ".flac";
+            default: return ".mp3";
+        }
+    }
+
+    private String getSelectedBitrate() {
+        int idx = qualityCombo.getSelectedIndex();
+        switch (idx) {
+            case 1: return "192k";
+            case 2: return "128k";
+            default: return "320k";
+        }
+    }
+
+    private void updateOutputExtension(ActionEvent e) {
+        String currentOutput = outputPathField.getText().trim();
+        if (!currentOutput.isEmpty()) {
+            String newExt = getSelectedExtension();
+            String updated = currentOutput.replaceAll("\\.[^.]+$", "") + newExt;
+            outputPathField.setText(updated);
         }
     }
 
     private void selectOutputFolder(ActionEvent e) {
         JFileChooser chooser = new JFileChooser();
         chooser.setDialogTitle("Guardar audio como...");
-        chooser.setSelectedFile(new File("audio_extraido.mp3"));
+        String ext = getSelectedExtension();
+        chooser.setSelectedFile(new File("audio_extraido" + ext));
+
         if (chooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
             outputPathField.setText(chooser.getSelectedFile().getAbsolutePath());
         }
@@ -114,7 +231,7 @@ public class MainFrame extends JFrame {
         String outputPath = outputPathField.getText().trim();
 
         if (videoPath.isEmpty() || outputPath.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "⚠️ Por favor selecciona un video y dónde guardar el audio.", "Campos vacíos", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "⚠️ Por favor arrastra un video o selecciona el destino.", "Datos incompletos", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -129,28 +246,34 @@ public class MainFrame extends JFrame {
                     null, options, options[2]);
 
             if (opt == 2 || opt == JOptionPane.CLOSED_OPTION) return;
+
             if (opt == 1) { // cambiar nombre
                 String base = outFile.getName().replaceAll("\\.[^.]+$", "");
+                String newExt = getSelectedExtension();
                 String nuevo = JOptionPane.showInputDialog(this, "Ingresa nuevo nombre:", base + "_nuevo");
                 if (nuevo == null || nuevo.trim().isEmpty()) {
-                    JOptionPane.showMessageDialog(this, "Operación cancelada.", "Cancelado", JOptionPane.INFORMATION_MESSAGE);
                     return;
                 }
-                outFile = new File(outFile.getParent(), nuevo + ".mp3");
+                outFile = new File(outFile.getParent(), nuevo + newExt);
+                outputPathField.setText(outFile.getAbsolutePath());
                 if (outFile.exists()) {
-                    JOptionPane.showMessageDialog(this, "Ya existe un archivo con ese nombre. Intenta otro.", "Error", JOptionPane.ERROR_MESSAGE);
+                    JOptionPane.showMessageDialog(this, "Ya existe un archivo con ese nombre.", "Error", JOptionPane.ERROR_MESSAGE);
                     return;
                 }
             }
-            // si opt == 0, reemplazar -> continuar
         }
 
-        // Ejecutar en background con SwingWorker
-        final String inputPath = videoPath;          // videoPath es la variable local actual
-        final File outputFileFinal = outFile;       // outFile es la variable local actual
+        // Ejecutar extracción en hilo secundario
+        final String inputPath = videoPath;
+        final File outputFileFinal = outFile;
+        final String bitrate = getSelectedBitrate();
 
         extractButton.setEnabled(false);
-        JDialog progress = createProgressDialog("Extrayendo audio, espera...");
+        selectOutputButton.setEnabled(false);
+        progressBar.setVisible(true);
+        progressBar.setIndeterminate(true);
+        statusLabel.setText("⏳ Procesando extracción de audio...");
+        statusLabel.setForeground(StyleManager.GRADIENT_START);
 
         SwingWorker<Void, Void> worker = new SwingWorker<>() {
             private Exception exc = null;
@@ -159,7 +282,7 @@ public class MainFrame extends JFrame {
             protected Void doInBackground() {
                 try {
                     AudioExtractorLogic logic = new AudioExtractorLogic(ffmpegPath);
-                    logic.extractAudio(inputPath, outputFileFinal.getAbsolutePath());
+                    logic.extractAudio(inputPath, outputFileFinal.getAbsolutePath(), bitrate);
                 } catch (Exception ex) {
                     exc = ex;
                 }
@@ -168,31 +291,31 @@ public class MainFrame extends JFrame {
 
             @Override
             protected void done() {
-                progress.dispose();
+                progressBar.setVisible(false);
+                progressBar.setIndeterminate(false);
                 extractButton.setEnabled(true);
+                selectOutputButton.setEnabled(true);
+
                 if (exc == null) {
-                    JOptionPane.showMessageDialog(MainFrame.this, "✅ Audio extraído correctamente:\n" + outputFileFinal.getAbsolutePath(), "Éxito", JOptionPane.INFORMATION_MESSAGE);
+                    statusLabel.setText("✅ ¡Audio extraído con éxito!");
+                    statusLabel.setForeground(new Color(16, 185, 129));
+                    JOptionPane.showMessageDialog(MainFrame.this,
+                            "✅ Audio extraído correctamente:\n" + outputFileFinal.getAbsolutePath(),
+                            "Proceso completado",
+                            JOptionPane.INFORMATION_MESSAGE);
                 } else {
+                    statusLabel.setText("❌ Error durante la extracción");
+                    statusLabel.setForeground(new Color(239, 68, 68));
                     exc.printStackTrace();
-                    JOptionPane.showMessageDialog(MainFrame.this, "❌ Ocurrió un error:\n" + exc.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                    JOptionPane.showMessageDialog(MainFrame.this,
+                            "❌ Ocurrió un error:\n" + exc.getMessage(),
+                            "Error de FFmpeg",
+                            JOptionPane.ERROR_MESSAGE);
                 }
             }
         };
 
         worker.execute();
-        progress.setVisible(true);
-    }
-
-    private JDialog createProgressDialog(String message) {
-        JDialog dlg = new JDialog(this, "Procesando...", true);
-        dlg.setUndecorated(true);
-        JPanel p = new JPanel();
-        p.setBackground(StyleManager.PANEL);
-        p.setBorder(BorderFactory.createLineBorder(new Color(80,80,80)));
-        p.add(new JLabel(message));
-        dlg.getContentPane().add(p);
-        dlg.pack();
-        dlg.setLocationRelativeTo(this);
-        return dlg;
     }
 }
+

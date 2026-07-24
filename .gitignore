@@ -1,30 +1,19 @@
-### IntelliJ IDEA ###
+# Compilación y Salidas de IDE
 out/
-!**/src/main/**/out/
-!**/src/test/**/out/
-.kotlin
-
-### Eclipse ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
+build/
+dist/
 bin/
-!**/src/main/**/bin/
-!**/src/test/**/bin/
 
-### NetBeans ###
-/dist/jre/
-/nbproject/private/
-/nbbuild/
-/nbdist/
-/.nb-gradle/
-
-### VS Code ###
+# Configuración local de IDEs
+.idea/
+*.iml
 .vscode/
+.settings/
+.project
+.classpath
 
-### Mac OS ###
+# Logs y Archivos Temporales del Sistema
+*.log
+launch4j.log
 .DS_Store
+Thumbs.db
